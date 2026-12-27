@@ -1,0 +1,6 @@
+{
+  "name": "Prism",
+  "description": "Share photos, videos, and 24-hour stories, follow friends, and message directly in real time.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

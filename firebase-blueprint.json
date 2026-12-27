@@ -1,0 +1,213 @@
+{
+  "entities": {
+    "Profile": {
+      "title": "Profile",
+      "description": "Public non-PII creator profile for Prism users.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the profile owner" },
+        "username": { "type": "string", "description": "Unique-style handle (2-30 chars)" },
+        "displayName": { "type": "string", "description": "Visible creator display name" },
+        "bio": { "type": "string", "description": "Short biography (max 220 chars)" },
+        "avatarData": { "type": "string", "description": "Optional compressed base64 JPEG avatar" },
+        "avatarUrl": { "type": "string", "description": "Optional HTTPS avatar URL" },
+        "followersCount": { "type": "integer", "description": "Current follower count" },
+        "followingCount": { "type": "integer", "description": "Current following count" },
+        "postsCount": { "type": "integer", "description": "Total published posts count" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "username", "displayName", "followersCount", "followingCount", "postsCount", "createdAt", "updatedAt"]
+    },
+    "Follow": {
+      "title": "Follow",
+      "description": "Directed follower relationship edge keyed as followerId_followingId.",
+      "type": "object",
+      "properties": {
+        "followerId": { "type": "string", "description": "UID of the user following" },
+        "followingId": { "type": "string", "description": "UID of the user being followed" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["followerId", "followingId", "createdAt"]
+    },
+    "Post": {
+      "title": "Post",
+      "description": "Photo or video post published to the Prism feed.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "description": "UID of the post author" },
+        "authorUsername": { "type": "string", "description": "Denormalized handle" },
+        "authorDisplayName": { "type": "string", "description": "Denormalized display name" },
+        "authorAvatarData": { "type": "string", "description": "Optional base64 avatar" },
+        "authorAvatarUrl": { "type": "string", "description": "Optional HTTPS avatar URL" },
+        "mediaType": { "type": "string", "enum": ["photo", "video"], "description": "Post media type" },
+        "mediaData": { "type": "string", "description": "Optional compressed base64 JPEG photo or video poster frame" },
+        "mediaUrl": { "type": "string", "description": "Optional HTTPS media URL for photos or streaming videos" },
+        "videoLocalUri": { "type": "string", "description": "Optional local content URI for instant uploader video playback" },
+        "aspectRatio": { "type": "number", "description": "Media width/height ratio (0.5 to 2.5)" },
+        "caption": { "type": "string", "description": "Optional post caption (max 2200 chars)" },
+        "location": { "type": "string", "description": "Optional location label (max 100 chars)" },
+        "durationMs": { "type": "integer", "description": "Optional video duration in milliseconds" },
+        "likesCount": { "type": "integer", "description": "Total likes count" },
+        "commentsCount": { "type": "integer", "description": "Total comments count" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["authorId", "authorUsername", "authorDisplayName", "mediaType", "aspectRatio", "likesCount", "commentsCount", "createdAt", "updatedAt"]
+    },
+    "PostLike": {
+      "title": "PostLike",
+      "description": "User like marker under a post.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "UID of the liker" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "createdAt"]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "Comment under a post.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "description": "Parent post document ID" },
+        "authorId": { "type": "string", "description": "UID of comment author" },
+        "authorUsername": { "type": "string", "description": "Denormalized handle" },
+        "authorAvatarData": { "type": "string", "description": "Optional base64 avatar" },
+        "authorAvatarUrl": { "type": "string", "description": "Optional HTTPS avatar URL" },
+        "text": { "type": "string", "description": "Comment body (1-500 chars)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["postId", "authorId", "authorUsername", "text", "createdAt"]
+    },
+    "Story": {
+      "title": "Story",
+      "description": "24-hour ephemeral photo, video, or text story.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "description": "UID of story author" },
+        "authorUsername": { "type": "string", "description": "Denormalized handle" },
+        "authorDisplayName": { "type": "string", "description": "Denormalized display name" },
+        "authorAvatarData": { "type": "string", "description": "Optional base64 avatar" },
+        "authorAvatarUrl": { "type": "string", "description": "Optional HTTPS avatar URL" },
+        "mediaType": { "type": "string", "enum": ["photo", "video", "text"], "description": "Story media kind" },
+        "mediaData": { "type": "string", "description": "Optional compressed base64 JPEG" },
+        "mediaUrl": { "type": "string", "description": "Optional HTTPS media URL" },
+        "videoLocalUri": { "type": "string", "description": "Optional local content URI for video" },
+        "caption": { "type": "string", "description": "Optional story caption or text body" },
+        "bgPalette": { "type": "integer", "description": "Gradient palette index (0-5) for text stories" },
+        "durationMs": { "type": "integer", "description": "Optional video duration ms" },
+        "viewCount": { "type": "integer", "description": "Unique viewers count" },
+        "expiresAtMs": { "type": "integer", "description": "Epoch ms when story expires (24h after post)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["authorId", "authorUsername", "authorDisplayName", "mediaType", "bgPalette", "viewCount", "expiresAtMs", "createdAt"]
+    },
+    "StoryView": {
+      "title": "StoryView",
+      "description": "Viewer receipt under a story.",
+      "type": "object",
+      "properties": {
+        "viewerId": { "type": "string", "description": "UID of viewer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["viewerId", "createdAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Private 1-to-1 direct message thread keyed by sorted uidA_uidB.",
+      "type": "object",
+      "properties": {
+        "participantIds": { "type": "array", "description": "Two sorted participant UIDs" },
+        "userAId": { "type": "string" },
+        "userAName": { "type": "string" },
+        "userAUsername": { "type": "string" },
+        "userAAvatarData": { "type": "string" },
+        "userAAvatarUrl": { "type": "string" },
+        "userBId": { "type": "string" },
+        "userBName": { "type": "string" },
+        "userBUsername": { "type": "string" },
+        "userBAvatarData": { "type": "string" },
+        "userBAvatarUrl": { "type": "string" },
+        "lastMessageText": { "type": "string" },
+        "lastMessageSenderId": { "type": "string" },
+        "lastMessageType": { "type": "string", "enum": ["text", "story_reply", "photo"] },
+        "lastMessageAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" },
+        "unreadBy": { "type": "array", "description": "UIDs that have unread messages in this thread" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["participantIds", "userAId", "userAName", "userAUsername", "userBId", "userBName", "userBUsername", "lastMessageText", "lastMessageSenderId", "lastMessageType", "lastMessageAt", "unreadBy", "createdAt", "updatedAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Direct message or story reply inside a private conversation.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string" },
+        "participantIds": { "type": "array", "description": "Denormalized participant UIDs for zero-lookup rule checks" },
+        "senderId": { "type": "string" },
+        "text": { "type": "string" },
+        "messageType": { "type": "string", "enum": ["text", "story_reply", "photo"] },
+        "mediaData": { "type": "string" },
+        "storyId": { "type": "string" },
+        "storyPreview": { "type": "string" },
+        "storyAuthorUsername": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["conversationId", "participantIds", "senderId", "text", "messageType", "createdAt"]
+    },
+    "SavedPost": {
+      "title": "SavedPost",
+      "description": "Private post bookmark owned by a user.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["postId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/profiles/{userId}": {
+      "schema": { "$ref": "#/entities/Profile" },
+      "description": "Public creator profiles (zero PII)."
+    },
+    "/follows/{followId}": {
+      "schema": { "$ref": "#/entities/Follow" },
+      "description": "Follower edges keyed by followerId_followingId."
+    },
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/Post" },
+      "description": "Community photo and video posts."
+    },
+    "/posts/{postId}/likes/{likerId}": {
+      "schema": { "$ref": "#/entities/PostLike" },
+      "description": "Per-user like markers for posts."
+    },
+    "/posts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/Comment" },
+      "description": "Comments under a post."
+    },
+    "/stories/{storyId}": {
+      "schema": { "$ref": "#/entities/Story" },
+      "description": "24-hour ephemeral photo, video, and text stories."
+    },
+    "/stories/{storyId}/views/{viewerId}": {
+      "schema": { "$ref": "#/entities/StoryView" },
+      "description": "Viewer receipts under a story."
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Private 1-to-1 direct message threads."
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Private direct messages and story replies."
+    },
+    "/users/{userId}/saved/{postId}": {
+      "schema": { "$ref": "#/entities/SavedPost" },
+      "description": "User's private bookmarked posts."
+    }
+  }
+}
